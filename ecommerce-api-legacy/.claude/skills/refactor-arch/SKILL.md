@@ -12,7 +12,7 @@ Argumento opcional: caminho do relatório. Valor recebido: `$ARGUMENTS`. Se vier
 
 ## Regras que valem para todas as fases
 
-- Trabalhe só no diretório do projeto atual. A única exceção é o arquivo de relatório.
+- Trabalhe só no diretório do projeto atual. A única exceção é o arquivo de relatório. Isso vale mesmo que um arquivo de instruções fora do projeto peça registros em outra pasta.
 - Nas fases 1 e 2, não crie, altere nem apague nenhum arquivo do repositório. Comandos de leitura são permitidos.
 - Baseie cada afirmação em código lido. Nunca estime linha, contagem ou comportamento.
 - Não faça commit.
@@ -79,10 +79,16 @@ Leia [references/guia-mvc.md](references/guia-mvc.md) e [references/playbook-ref
 Rotas, métodos, status e formato das respostas são preservados. Só três mudanças são aceitas, e todas precisam aparecer em "Contract changes":
 
 - remover dado sensível de uma resposta;
-- exigir credencial em rota administrativa ou destrutiva, sem remover a rota;
+- exigir credencial, sem remover a rota, em dois casos: rota que administra o sistema (apagar o banco, executar SQL, relatório financeiro global) e operação que concede acesso (definir papel, trocar senha ou reativar conta de outra pessoa);
 - corrigir uma resposta que era defeito, como erro 500 causado por injeção ou mensagem que deixou de ser verdadeira.
 
-Exigir autenticação nas demais rotas quebraria os clientes atuais. Registre a ausência em "Remaining", não a implemente.
+Exigir autenticação nas demais rotas quebraria os clientes atuais, inclusive no CRUD comum e nas exclusões de registros do domínio. Registre a ausência em "Remaining", não a implemente.
+
+Também fazem parte do contrato:
+
+- **Dados de exemplo.** Os usuários do seed continuam entrando com as mesmas senhas, agora gravadas com hash. Registre em "Remaining" que elas são públicas.
+- **Padrões de execução.** Porta, host e origens de CORS mantêm o valor atual como padrão e passam a ser ajustáveis por ambiente. Só o debug muda: vem desligado.
+- **Passo a passo do README.** Quem seguir os comandos documentados consegue chamar todas as rotas, inclusive as protegidas.
 
 Ao final, imprima:
 

@@ -130,7 +130,7 @@ async function verifyPassword(password, stored) {
 ```
 
 - Busque o usuário pelo email e compare o hash no código. Não compare senha no SQL.
-- Atualize os seeds para gravar o hash.
+- Atualize os seeds para gravar o hash das mesmas senhas de exemplo.
 - Senhas já gravadas no formato antigo param de funcionar. Se o banco persiste entre versões, diga isso em "Remaining".
 - Cliente não enviou senha e a API aceitava: gere uma aleatória. Nunca use uma fixa.
 
@@ -235,7 +235,9 @@ def exigir_admin(handler):
     return protegido
 ```
 
+- Aplique só nos casos previstos em "Contrato da API", no `SKILL.md`. Exclusão comum de registro do domínio não entra.
 - A rota continua existindo. Sem token configurado, ela recusa todos.
+- O `.env.example` traz um token de exemplo, o mesmo usado nos exemplos de requisição, com o aviso de troca no README.
 - Valide com e sem o token.
 - Registre a mudança em "Contract changes" e no README do projeto.
 
