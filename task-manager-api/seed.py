@@ -1,16 +1,18 @@
 """Script para popular o banco com dados iniciais"""
-from app import app, db
+from app import create_app
+from database import db
 from models.task import Task
 from models.user import User
 from models.category import Category
-from datetime import datetime, timedelta
+from datetime import timedelta
+from utils.clock import utc_now
 
 def seed_data():
-    with app.app_context():
+    with create_app().app_context():
 
-        Task.query.delete()
-        User.query.delete()
-        Category.query.delete()
+        db.session.execute(db.delete(Task))
+        db.session.execute(db.delete(User))
+        db.session.execute(db.delete(Category))
         db.session.commit()
 
         u1 = User()
@@ -63,37 +65,37 @@ def seed_data():
         db.session.commit()
 
         tasks_data = [
-            {'title': 'Implementar autenticação JWT', 'description': 'Adicionar autenticação real com JWT', 'status': 'pending', 'priority': 1, 'user_id': u1.id, 'category_id': c1.id, 'due_date': datetime.utcnow() - timedelta(days=3)},
-            {'title': 'Criar tela de login', 'description': 'Tela de login responsiva', 'status': 'in_progress', 'priority': 2, 'user_id': u2.id, 'category_id': c2.id, 'due_date': datetime.utcnow() + timedelta(days=5)},
+            {'title': 'Implementar autenticação JWT', 'description': 'Adicionar autenticação real com JWT', 'status': 'pending', 'priority': 1, 'user_id': u1.id, 'category_id': c1.id, 'due_date': utc_now() - timedelta(days=3)},
+            {'title': 'Criar tela de login', 'description': 'Tela de login responsiva', 'status': 'in_progress', 'priority': 2, 'user_id': u2.id, 'category_id': c2.id, 'due_date': utc_now() + timedelta(days=5)},
             {'title': 'Configurar CI/CD', 'description': 'Pipeline com GitHub Actions', 'status': 'done', 'priority': 2, 'user_id': u3.id, 'category_id': c3.id, 'tags': 'devops,ci,github'},
-            {'title': 'Corrigir bug no filtro de busca', 'description': 'Filtro não funciona com caracteres especiais', 'status': 'pending', 'priority': 1, 'user_id': u1.id, 'category_id': c4.id, 'due_date': datetime.utcnow() - timedelta(days=1)},
-            {'title': 'Adicionar paginação na API', 'description': 'Endpoints retornam todos os registros', 'status': 'pending', 'priority': 3, 'user_id': u1.id, 'category_id': c1.id, 'due_date': datetime.utcnow() + timedelta(days=10)},
+            {'title': 'Corrigir bug no filtro de busca', 'description': 'Filtro não funciona com caracteres especiais', 'status': 'pending', 'priority': 1, 'user_id': u1.id, 'category_id': c4.id, 'due_date': utc_now() - timedelta(days=1)},
+            {'title': 'Adicionar paginação na API', 'description': 'Endpoints retornam todos os registros', 'status': 'pending', 'priority': 3, 'user_id': u1.id, 'category_id': c1.id, 'due_date': utc_now() + timedelta(days=10)},
             {'title': 'Escrever testes unitários', 'description': 'Cobertura mínima de 80%', 'status': 'pending', 'priority': 2, 'user_id': u2.id, 'category_id': c1.id},
             {'title': 'Documentar API com Swagger', 'description': 'Gerar documentação automática', 'status': 'cancelled', 'priority': 4, 'user_id': u3.id, 'category_id': c1.id},
             {'title': 'Refatorar models', 'description': 'Melhorar organização dos models', 'status': 'in_progress', 'priority': 3, 'user_id': u2.id, 'category_id': c1.id, 'tags': 'refactor,tech-debt'},
-            {'title': 'Configurar monitoramento', 'description': 'Prometheus + Grafana', 'status': 'pending', 'priority': 4, 'user_id': u3.id, 'category_id': c3.id, 'due_date': datetime.utcnow() + timedelta(days=20)},
+            {'title': 'Configurar monitoramento', 'description': 'Prometheus + Grafana', 'status': 'pending', 'priority': 4, 'user_id': u3.id, 'category_id': c3.id, 'due_date': utc_now() + timedelta(days=20)},
             {'title': 'Melhorar validações de input', 'description': 'Usar marshmallow ou pydantic', 'status': 'pending', 'priority': 3, 'user_id': u1.id, 'category_id': c1.id, 'tags': 'improvement,validation'},
         ]
 
-        for td in tasks_data:
-            t = Task()
-            t.title = td['title']
-            t.description = td['description']
-            t.status = td['status']
-            t.priority = td['priority']
-            t.user_id = td['user_id']
-            t.category_id = td['category_id']
-            if 'due_date' in td:
-                t.due_date = td['due_date']
-            if 'tags' in td:
-                t.tags = td['tags']
-            db.session.add(t)
+        for task_data in tasks_data:
+            task = Task()
+            task.title = task_data['title']
+            task.description = task_data['description']
+            task.status = task_data['status']
+            task.priority = task_data['priority']
+            task.user_id = task_data['user_id']
+            task.category_id = task_data['category_id']
+            if 'due_date' in task_data:
+                task.due_date = task_data['due_date']
+            if 'tags' in task_data:
+                task.tags = task_data['tags']
+            db.session.add(task)
 
         db.session.commit()
         print("Seed concluído com sucesso!")
-        print(f"  {User.query.count()} usuários")
-        print(f"  {Category.query.count()} categorias")
-        print(f"  {Task.query.count()} tasks")
+        print(f"  {User.count()} usuários")
+        print(f"  {Category.count()} categorias")
+        print(f"  {Task.count()} tasks")
 
 if __name__ == '__main__':
     seed_data()
