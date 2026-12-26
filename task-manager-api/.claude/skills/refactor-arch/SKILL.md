@@ -79,7 +79,7 @@ Leia [references/guia-mvc.md](references/guia-mvc.md) e [references/playbook-ref
 Rotas, métodos, status e formato das respostas são preservados. Só três mudanças são aceitas, e todas precisam aparecer em "Contract changes":
 
 - remover dado sensível de uma resposta;
-- exigir credencial, sem remover a rota, em dois casos: rota que administra o sistema (apagar o banco, executar SQL, relatório financeiro global) e operação que concede acesso (definir papel, trocar senha ou reativar conta de outra pessoa);
+- exigir credencial, sem remover a rota, em dois casos: rota que a própria API identifica como administrativa, como as que ficam sob `/admin`, e operação que concede acesso (definir papel, trocar senha ou reativar conta de outra pessoa);
 - corrigir uma resposta que era defeito, como erro 500 causado por injeção ou mensagem que deixou de ser verdadeira.
 
 Exigir autenticação nas demais rotas quebraria os clientes atuais, inclusive no CRUD comum e nas exclusões de registros do domínio. Registre a ausência em "Remaining", não a implemente.
